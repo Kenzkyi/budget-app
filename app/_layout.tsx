@@ -1,24 +1,32 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import Fallback from "@/components/Fallback";
+import { migrateDbIfNeeded } from "@/utils/db";
+import { Stack } from "expo-router";
+import { SQLiteProvider } from "expo-sqlite";
+import { Suspense } from "react";
+import { StatusBar } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <>
+      <StatusBar barStyle={"dark-content"} />
+      <SafeAreaProvider>
+        <Suspense fallback={<Fallback />}>
+          <SQLiteProvider
+            databaseName="budgetApp.db"
+            useSuspense
+            onInit={migrateDbIfNeeded}
+          >
+            <Stack
+              screenOptions={{
+                headerTitle: "Budget Buddy",
+                headerBlurEffect: "light",
+                headerLargeTitleEnabled: true,
+              }}
+            />
+          </SQLiteProvider>
+        </Suspense>
+      </SafeAreaProvider>
+    </>
   );
 }
